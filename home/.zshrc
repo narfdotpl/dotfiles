@@ -268,6 +268,16 @@ cpwd() {
     echo -n "'$_path'" | pbcopy
 }
 
+# copy (working directory) path relative to repo root
+rel() {
+    local root subdir
+    root=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
+    subdir=$(pwd -P)  # untangle symlinks, like `cd -P .`
+    subdir=${subdir#$root}
+    subdir=${subdir#/}
+    echo -n "${subdir:+$subdir/}$1" | pbcopy
+}
+
 # go to desktop
 alias d='cd ~/Desktop'
 
