@@ -78,7 +78,7 @@
     df = "!f() { git d $(git lo | fzf --ansi --no-sort --query \"$*\" | awk '{ print $1 }'); }; f"
     e = !$EDIT $(git u)
     gca = gc --aggressive
-    gh = !gh browse
+    gh = !python3 ~/.scripts/git/open-github.py
     h = help
     ig = !git s --ignored | rg '!!' | awk '{ print substr($0, 4) }' | more
     log-range = ![ "$(git rev-list --count master..HEAD)" -gt 0 ] && echo master..HEAD
