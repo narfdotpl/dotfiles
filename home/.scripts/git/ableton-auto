@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Auto-commit everything whenever a *.als file changes.
+
+Usage: ableton-auto          watch with watchexec (run from inside a repo)
+       ableton-auto --once   commit now (what watchexec runs)
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve()
+CURRENT_DIR = SCRIPT.parent
+DIFF = CURRENT_DIR / "ableton-live-diff"
+BLOCKERS = ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG",
+            "rebase-merge", "rebase-apply"]
+
+
+def git(*args, check=True):
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=check)
+
+
+def on_branch():
+    if git("symbolic-ref", "-q", "HEAD", check=False).returncode != 0:
+        return False  # detached HEAD, e.g. during a rebase
+    git_dir = Path(git("rev-parse", "--git-dir").stdout.strip())
+    return not any((git_dir / b).exists() for b in BLOCKERS)
+
+
+def title():
+    # same idea as `git ableton`, but it commits itself, so generate here
+    changed = git("diff", "--cached", "--name-only", "--diff-filter=M", "HEAD",
+                  "--", "*.als").stdout.split("\n")[0]
+    if not changed:
+        return "changes"
+    old = subprocess.run(["git", "show", f"HEAD:{changed}"], capture_output=True)
+    if old.returncode != 0:
+        return "changes"
+    # ableton-live-diff takes paths, so give it the old version via a pipe
+    r, w = os.pipe()
+    if os.fork() == 0:
+        os.close(r)
+        with os.fdopen(w, "wb") as f:
+            f.write(old.stdout)
+        os._exit(0)
+    os.close(w)
+    try:
+        result = subprocess.run([str(DIFF), f"/dev/fd/{r}", changed],
+                                capture_output=True, text=True, pass_fds=[r])
+    finally:
+        os.close(r)
+        os.wait()
+    lines = result.stdout.strip().splitlines()
+    return lines[0] if result.returncode == 0 and lines else "changes"
+
+
+def commit():
+    if not on_branch():
+        print("not on a branch (rebasing?), skipping", file=sys.stderr)
+        return
+    git("add", "--all")
+    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+        return  # nothing to commit
+    message = f"auto: {title()}"
+    result = git("commit", "--no-edit", "-m", message, check=False)
+    print(message if result.returncode == 0 else result.stderr, flush=True)
+
+
+def main():
+    if "--once" in sys.argv:
+        commit()
+        return
+    os.execvp("watchexec", ["watchexec", "--exts", "als", "--postpone",
+                            "--", sys.executable, str(SCRIPT), "--once"])
+
+
+if __name__ == "__main__":
+    main()
