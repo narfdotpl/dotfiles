@@ -58,6 +58,7 @@
     ar = !git add --all && git r
     branch-fzf = !git branch | cut -c 3- | fzf
     ableton = "!bash -c 'als=$(git diff --name-only HEAD -- \"*.als\" | head -n 1); [ -z \"$als\" ] && echo \"no modified .als\" >&2 && exit 1; git c -e -m \"$(~/.scripts/git/ableton-live-diff <(git show \"HEAD:$als\") \"$als\")\"'"
+    ableton-auto = !~/.scripts/git/ableton-auto
     b = "!f() { [[ $1 = '' ]] && git checkout $(git branch-fzf) || git checkout -b $1; }; f"
     bb = !git co -
     bm = !git branch -M
