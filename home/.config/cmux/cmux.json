@@ -473,6 +473,8 @@
   },
 
   "sidebar" : {
+    "showBranchDirectory" : false,
+    "showNotificationMessage" : false,
     "openPullRequestLinksInCmuxBrowser" : false,
     "openPortLinksInCmuxBrowser" : false
   },
