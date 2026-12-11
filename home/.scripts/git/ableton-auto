@@ -27,6 +27,10 @@ def on_branch():
     return not any((git_dir / b).exists() for b in BLOCKERS)
 
 
+def head_is_empty():
+    return not git("show", "--format=", "--name-only", "HEAD", check=False).stdout.strip()
+
+
 def title():
     # same idea as `git ableton`, but it commits itself, so generate here
     changed = git("diff", "--cached", "--name-only", "--diff-filter=M", "HEAD",
@@ -61,8 +65,13 @@ def commit():
     git("add", "--all")
     if git("diff", "--cached", "--quiet", check=False).returncode == 0:
         return  # nothing to commit
-    message = f"auto: {title()}"
-    result = git("commit", "--no-edit", "-m", message, check=False)
+    if head_is_empty():
+        # fold the changes into the empty commit, keeping its message
+        message = git("log", "-1", "--format=%s").stdout.strip()
+        result = git("commit", "--amend", "--no-edit", check=False)
+    else:
+        message = f"auto: {title()}"
+        result = git("commit", "--no-edit", "-m", message, check=False)
     print(message if result.returncode == 0 else result.stderr, flush=True)
 
 
