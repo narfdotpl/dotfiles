@@ -456,6 +456,7 @@ alias son='claude --model sonnet'
 t.cele()        { open 'things:///show?id=anytime&filter=cele' }
 t.focus()       { open 'things:///show?id=today&filter=focus' }
 t.komputer()    { open 'things:///show?id=anytime&filter=focus,komputer' }
+t.llm()         { open 'things:///show?id=anytime&filter=llm' }
 t.nadchodzace() { open 'things:///show?id=upcoming&filter=wa%C5%BCne' }
 t.now()         { open 'things:///show?id=today&filter=now' }
 t.poranek()     { open 'things:///show?id=today&filter=poranek' }
