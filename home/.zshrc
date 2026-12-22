@@ -465,6 +465,20 @@ t() {
     eval $(print -l ${(k)functions[(I)t.*]} | sort | fzf --cycle)
 }
 
+# complete open task from Things' Today list by its exact name, if it exists
+things-complete-task() {
+    osascript - "$1" <<'EOF'
+on run argv
+    set taskName to item 1 of argv
+    tell application "Things3"
+        set tasks to to dos of list id "TMTodayListSource" whose name is taskName and status is open
+        if tasks is not {} then set status of item 1 of tasks to completed
+    end tell
+    return
+end run
+EOF
+}
+
 # show TODOs added in the current branch
 alias todo='g diff master...HEAD | rg "^\+" | rg TODO'
 
@@ -479,12 +493,12 @@ v() {
 
 # log weight
 w() {
-    open 'things:///show?id=today&filter=poranek,komputer'
     cd ~/repos/data
     g pp
     date "+%Y-%m-%d %H:%M,$1" >> weight.csv
     g commit -am ...
     g pp
+    things-complete-task 'Zważyć się'
 }
 
 we() {
