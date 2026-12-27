@@ -493,6 +493,7 @@ v() {
 
 # log weight
 w() {
+    t.focus
     cd ~/repos/data
     g pp
     date "+%Y-%m-%d %H:%M,$1" >> weight.csv
