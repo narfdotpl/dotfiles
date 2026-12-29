@@ -30,7 +30,7 @@ for key, app in pairs({
     g="Visual Studio Code",
 
     h="Blender",
-    i="Xcode",
+    i="Claude",
     j="MacVim",
     k="Things3",
     l="Ableton Live 12 Suite",
