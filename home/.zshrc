@@ -451,6 +451,7 @@ alias s='cd ~/sandbox'
 # open claude code
 alias hai='claude --model haiku'
 alias son='claude --model sonnet'
+alias opu='claude --model opus'
 
 # open Things
 t.cele()        { open 'things:///show?id=anytime&filter=cele' }
